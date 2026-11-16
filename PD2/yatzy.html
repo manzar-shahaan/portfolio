@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <title>Manzar Shahaan</title>
+    <link rel="stylesheet" href="../style.css">
+  </head>
+  <body>
+      <main>
+          <div id="header">
+          </div>
+          <div class="doc-section">
+              <h3>Yatzy Game</h3>
+              <p class="doc-p">
+                  Yatzy is a five dice scoring game built across two assignments.
+                  Assignment 1 delivered the full game as a client side web app.
+                  Assignment 2 restructured it into a client server architecture
+                  where a Node.js Express server owns the game state and the
+                  browser becomes a presentation layer.
+              </p>
+          </div>
+          <hr>
+          <div class="doc-section">
+              <h3>Assignment 1: Client Side Game</h3>
+              <div class="doc-p">
+                  <p class="doc-bullet">&#9826 Semantic HTML board with structural elements, reusable card components, and a responsive CSS grid gallery.</p>
+                  <p class="doc-bullet">&#9826 CSS flexbox and media queries for mobile first layout, plus a dark mode driven by the browser color scheme.</p>
+                  <p class="doc-bullet">&#9826 Vanilla JavaScript game state: dice values, kept flags, roll counts, and round progression held in JS objects.</p>
+                  <p class="doc-bullet">&#9826 A separate scoring module, yatzyEngine.js, computing pairs, straights, full house, chance, and the 50 point Yatzy.</p>
+                  <p class="doc-bullet">&#9826 DOM events wired to the roll button and each die, with kept dice moved into slot elements on the board.</p>
+              </div>
+              <div id="main-gallery">
+                  <img src="../images/yatzy-board.png" alt="Yatzy board mid game with five dice and the score table">
+              </div>
+          </div>
+          <hr>
+          <div class="doc-section">
+              <h3>Assignment 2: Client Server Architecture</h3>
+              <div class="doc-p">
+                  <p>
+                      Assignment 2 moves the game brain onto a Node.js server using
+                      Express. The client no longer owns dice, rolls, or scores.
+                      Every action becomes an HTTP request and the server replies
+                      with JSON describing the new state.
+                  </p>
+              </div>
+              <div class="doc-table-wrap">
+                  <table class="doc-table">
+                      <thead>
+                          <tr><th>Endpoint</th><th>Method</th><th>Purpose</th></tr>
+                      </thead>
+                      <tbody>
+                          <tr><td>/game/new</td><td>POST</td><td>Start a fresh 15 round game on the server</td></tr>
+                          <tr><td>/roll</td><td>POST</td><td>Roll every die that is not kept</td></tr>
+                          <tr><td>/keep</td><td>PUT</td><td>Toggle the kept flag on one die by index</td></tr>
+                          <tr><td>/score</td><td>GET</td><td>Preview what every unused category would score</td></tr>
+                          <tr><td>/score/:category</td><td>PUT</td><td>Commit a category and advance the round</td></tr>
+                          <tr><td>/state</td><td>GET</td><td>Fetch the current server game state</td></tr>
+                      </tbody>
+                  </table>
+              </div>
+              <div class="doc-p">
+                  <p class="doc-bullet">&#9826 Node.js and npm project with Express serving static files and a JSON REST API.</p>
+                  <p class="doc-bullet">&#9826 CommonJS modules: yatzyEngine.js for scoring math and yatzyGame.js for the game class, imported with require.</p>
+                  <p class="doc-bullet">&#9826 Server authoritative state: currentGame holds dice, kept flags, roll counts, and used categories.</p>
+                  <p class="doc-bullet">&#9826 Meaningful HTTP status codes: 409 when a move is illegal, 404 for unknown routes, JSON error bodies.</p>
+                  <p class="doc-bullet">&#9826 The browser keeps only presentation logic and talks to the server with fetch.</p>
+              </div>
+              <div class="doc-code-wrap">
+<pre class="doc-code">// client asks, server answers
+const response = await fetch('/roll', { method: 'POST' });
+const die = await response.json();</pre>
+              </div>
+              <div id="main-gallery">
+                  <img src="../images/yatzy-network.png" alt="Browser network panel showing the fetch requests made by the Yatzy client">
+              </div>
+          </div>
+          <hr>
+          <div class="doc-section">
+              <h3>Other Course Technologies</h3>
+              <div class="doc-p">
+                  <p class="doc-bullet">&#9826 Git workflow: feature branches, focused commits, and pull based history review across both assignments.</p>
+                  <p class="doc-bullet">&#9826 HTTP fundamentals: verbs, status codes, headers, and static file serving observed through browser devtools.</p>
+                  <p class="doc-bullet">&#9826 JSON as the shared data format between server responses and client rendering.</p>
+                  <p class="doc-bullet">&#9826 npm for dependency management and run scripts in the assignment 2 project.</p>
+              </div>
+          </div>
+          <div id="footer">
+          </div>
+      </main>
+      <script src="../script.js"></script>
+  </body>
+</html>

@@ -118,6 +118,12 @@ h3 {
     border-top: 1px solid;
 }
 
+#project-item-third {
+    margin: 0 0.5rem 0.5rem 0.5rem;
+    border-left: none;
+    border-top: 1px solid;
+}
+
 #education {
     display: flex;
     flex-direction: column;
@@ -160,6 +166,62 @@ a {
 
 a:visited {
   color: white;
+}
+
+/* PD2 documentation page */
+.doc-section {
+    padding: 0.5em 1em;
+}
+
+.doc-p {
+    max-width: 60rem;
+    margin: 0.5rem auto;
+}
+
+.doc-bullet {
+    margin: 0.4rem 0;
+}
+
+.doc-table-wrap {
+    overflow-x: auto;
+    margin: 1rem auto;
+    max-width: 60rem;
+}
+
+.doc-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.doc-table th,
+.doc-table td {
+    border: 1px solid;
+    padding: 0.5em 0.75em;
+    text-align: left;
+}
+
+.doc-table th {
+    font-family: 'Fahkwang', sans-serif;
+}
+
+.doc-code-wrap {
+    max-width: 60rem;
+    margin: 1rem auto;
+}
+
+.doc-code {
+    background-color: #111;
+    color: #eee;
+    padding: 0.75em 1em;
+    overflow-x: auto;
+    font-size: 0.9rem;
+}
+
+@media (prefers-color-scheme: light) {
+  .doc-code {
+    background-color: #f0f0f0;
+    color: #111;
+  }
 }
 
 
@@ -250,6 +312,11 @@ a:visited {
         margin: 0.5rem 0.5rem 0.5rem 0;
         border-top: none;
         border-left: 1px solid;
+    }
+    
+    #project-item-third {
+        grid-column: 1 / -1;
+        border-top: 1px solid;
     }
     
     #education {

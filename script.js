@@ -1,5 +1,7 @@
-const headerUrl = 'header.html';
-const footerUrl = 'footer.html';
+// support pages inside subfolders
+const pathPrefix = window.location.pathname.includes('/PD2/') ? '../' : '';
+const headerUrl = pathPrefix + 'header.html';
+const footerUrl = pathPrefix + 'footer.html';
 
 async function loadContent(url, targetId) {
     try {
@@ -14,6 +16,15 @@ async function loadContent(url, targetId) {
         
         if (targetElement) {
             targetElement.innerHTML = content;
+            // keep relative links working
+            if (targetId === 'header') {
+                document.querySelectorAll('#header a').forEach(a => {
+                    const href = a.getAttribute('href');
+                    if (href && !href.startsWith('http')) {
+                        a.setAttribute('href', pathPrefix + href);
+                    }
+                });
+            }
         }
 
     } catch (error) {
