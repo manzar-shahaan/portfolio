@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <title>Manzar Shahaan</title>
+    <link rel="stylesheet" href="../style.css">
+  </head>
+  <body>
+      <main>
+          <div id="header">
+          </div>
+          <!-- Intro: what the app does -->
+          <div class="doc-section">
+              <h3>Hospital Triage App</h3>
+              <p class="doc-p">
+                  The Hospital Triage App is the third major piece of work, built for the emergency waitlist assignment.
+                  A triage nurse registers a patient, ranks the visit on the Canadian Triage and Acuity Scale, and keeps the waiting room in priority order while patients are called into one of four treatment rooms.
+                  The staff dashboard and the patient wait page both talk to an Express server backed by PostgreSQL.
+              </p>
+              <div id="main-gallery">
+                  <img class="doc-shot" src="../images/admin_dashboard.png" alt="Staff dashboard showing the priority queue and the four treatment rooms">
+              </div>
+          </div>
+          <hr>
+          <!-- Tech stack summary -->
+          <div class="doc-section">
+              <h3>Tech Stack</h3>
+              <div class="doc-p">
+                  <p class="doc-bullet">&#9826 Node.js with Express 5 serving static pages and a JSON REST API.</p>
+                  <p class="doc-bullet">&#9826 PostgreSQL reached through the pg connection pool.</p>
+                  <p class="doc-bullet">&#9826 bcryptjs for hashed staff passwords.</p>
+                  <p class="doc-bullet">&#9826 Vanilla JavaScript with async and await and the Fetch API.</p>
+              </div>
+          </div>
+          <hr>
+          <!-- Database design -->
+          <div class="doc-section">
+              <h3>Database Design</h3>
+              <div class="doc-p">
+                  <p>
+                      The schema keeps people and events apart. A patient is stored once and reused on every visit, and a visit is one emergency encounter that doubles as the patient history.
+                  </p>
+              </div>
+              <div class="doc-table-wrap">
+                  <table class="doc-table">
+                      <thead>
+                          <tr><th>Table</th><th>Key columns</th><th>Purpose</th></tr>
+                      </thead>
+                      <tbody>
+                          <tr><td>priorities</td><td>ctas_level, name, target_minutes</td><td>The five CTAS levels with target wait times</td></tr>
+                          <tr><td>staff</td><td>staff_id, email, password_hash, role</td><td>Nurses who sign in, password stored as a bcrypt hash</td></tr>
+                          <tr><td>patients</td><td>patient_id, health_card_number, id_number</td><td>One row per person, reused on every visit</td></tr>
+                          <tr><td>visits</td><td>visit_id, ctas_level, status, room, queue_position</td><td>One row per encounter, the patient history</td></tr>
+                          <tr><td>injury_types</td><td>injury_type_id, name</td><td>The injury checkbox list</td></tr>
+                          <tr><td>visit_injuries</td><td>visit_id, injury_type_id</td><td>Many to many link between visits and injuries</td></tr>
+                      </tbody>
+                  </table>
+              </div>
+              <div class="doc-p">
+                  <p class="doc-bullet">&#9826 Paired checks tie status to the right column: a waiting visit holds a queue position, an in progress visit holds a room.</p>
+                  <p class="doc-bullet">&#9826 A partial unique index allows only one in progress visit per room, so the database enforces one patient per room.</p>
+                  <p class="doc-bullet">&#9826 Check constraints keep pain between 0 and 10 and rooms between 1 and 4.</p>
+              </div>
+          </div>
+          <hr>
+          <!-- REST endpoints -->
+          <div class="doc-section">
+              <h3>REST API</h3>
+              <div class="doc-p">
+                  <p>
+                      Every action is an HTTP request that answers with JSON. Patient routes are public and keyed by visit id, and staff routes sit under /api/admin.
+                  </p>
+              </div>
+              <div class="doc-table-wrap">
+                  <table class="doc-table">
+                      <thead>
+                          <tr><th>Method</th><th>Path</th><th>What it does</th></tr>
+                      </thead>
+                      <tbody>
+                          <tr><td>POST</td><td>/api/patient/signin</td><td>Confirms a visit id plus first and last name to unlock the wait page; 400 for missing fields, 401 when nothing matches</td></tr>
+                          <tr><td>GET</td><td>/api/patient/wait/:visitId</td><td>Returns the queue position, estimated wait, and room status for the wait page</td></tr>
+                          <tr><td>POST</td><td>/api/admin/signin</td><td>Checks a staff email and password with bcrypt; 400 for blank fields, 401 for a wrong password</td></tr>
+                          <tr><td>GET</td><td>/api/admin/patients/lookup</td><td>Looks a patient up by health card or id number; 400 when empty, 404 when nothing matches</td></tr>
+                          <tr><td>GET</td><td>/api/admin/injury-types</td><td>Returns the injury checkbox list</td></tr>
+                          <tr><td>GET</td><td>/api/admin/queue</td><td>Returns waiting visits in queue order with level names and wait minutes</td></tr>
+                          <tr><td>GET</td><td>/api/admin/visits/in-progress</td><td>Returns the room board, ordered by room</td></tr>
+                          <tr><td>POST</td><td>/api/admin/visits</td><td>Registers a patient and opens a waiting visit in one transaction; 401 for a bad staff id, 409 when the patient already waits</td></tr>
+                          <tr><td>PATCH</td><td>/api/admin/visits/:id/level</td><td>Sets a new CTAS level on a waiting visit; 400 for an invalid level, 404 when none matches</td></tr>
+                          <tr><td>PATCH</td><td>/api/admin/visits/:id/move</td><td>Swaps queue positions with a neighbor, frozen by FOR UPDATE; 409 at the top or bottom edge</td></tr>
+                          <tr><td>PATCH</td><td>/api/admin/visits/:id/see-now</td><td>Moves the visit into the lowest free room under an advisory lock; 409 when in a room or rooms full, 404 for an unknown visit</td></tr>
+                          <tr><td>PATCH</td><td>/api/admin/visits/:id/treated</td><td>Closes an open visit as treated and frees any room; 404 when none matches</td></tr>
+                          <tr><td>PATCH</td><td>/api/admin/visits/:id/left</td><td>Closes an open visit as left without being seen; 404 when none matches</td></tr>
+                          <tr><td>GET</td><td>/patients</td><td>Lists every registered patient as JSON</td></tr>
+                      </tbody>
+                  </table>
+              </div>
+          </div>
+          <hr>
+          <!-- Transactions and locking -->
+          <div class="doc-section">
+              <h3>Concurrency and Transactions</h3>
+              <div class="doc-p">
+                  <p class="doc-bullet">&#9826 Registration wraps the patient insert, visit insert, injury rows, and queue position in one BEGIN and COMMIT, rolling back on any failure.</p>
+                  <p class="doc-bullet">&#9826 The move route reads the waiting list with SELECT ... FOR UPDATE, freezing the rows while it swaps two positions.</p>
+                  <p class="doc-bullet">&#9826 The see now route takes a transaction level advisory lock before reading occupied rooms, so only one request picks a free room at a time.</p>
+              </div>
+          </div>
+          <hr>
+          <!-- Async client and polling -->
+          <div class="doc-section">
+              <h3>Async and Live Updates</h3>
+              <div class="doc-p">
+                  <p class="doc-bullet">&#9826 The browser calls the server with async functions and await around fetch, then redraws the page from the JSON it gets back.</p>
+                  <p class="doc-bullet">&#9826 The staff dashboard reloads the queue every 30 seconds, and the patient wait page reloads its place every 15 seconds.</p>
+              </div>
+              <div id="main-gallery">
+                  <img class="doc-shot" src="../images/patient_waitscreen.png" alt="Patient wait screen showing place in queue and estimated wait time">
+              </div>
+          </div>
+          <hr>
+          <!-- Validation and errors -->
+          <div class="doc-section">
+              <h3>Validation and Error Handling</h3>
+              <div class="doc-p">
+                  <p class="doc-bullet">&#9826 Input is checked at the route: CTAS level 1 to 5, pain 0 to 10, positive injury ids, and dates in YYYY-MM-DD.</p>
+                  <p class="doc-bullet">&#9826 Failures answer 400 for invalid input, 401 for bad credentials, 409 for conflicts, and 404 for unknown ids.</p>
+                  <p class="doc-bullet">&#9826 Every catch block logs on the server but returns a generic error, so internals are not leaked.</p>
+                  <p class="doc-bullet">&#9826 Staff passwords are never stored in plain text; bcrypt.compare checks the typed password against the hash.</p>
+              </div>
+          </div>
+          <hr>
+          <!-- Wider course topics -->
+          <div class="doc-section">
+              <h3>Other Course Technologies</h3>
+              <div class="doc-p">
+                  <p class="doc-bullet">&#9826 ORM: the same tables could be mapped to models with Sequelize or Prisma, where relations replace manual joins.</p>
+                  <p class="doc-bullet">&#9826 MongoDB and NoSQL: a document store suits a flexible intake form; this design picks strict relationships and constraints instead.</p>
+                  <p class="doc-bullet">&#9826 ACID: each transaction protects atomicity and consistency, with isolation from row and advisory locks.</p>
+                  <p class="doc-bullet">&#9826 AJAX and JSON: every screen update is an asynchronous fetch that swaps JSON into the page without a reload.</p>
+                  <p class="doc-bullet">&#9826 Responsive design: a mobile first layout with flexbox and media queries so the queue reads on a phone.</p>
+                  <p class="doc-bullet">&#9826 Security: hashed passwords, parameterized queries that block SQL injection, and per route input checks.</p>
+                  <p class="doc-bullet">&#9826 API testing: no automated suite, so each route is checked by replaying requests in Postman.</p>
+              </div>
+          </div>
+          <div id="footer">
+          </div>
+      </main>
+      <script src="../script.js"></script>
+  </body>
+</html>
