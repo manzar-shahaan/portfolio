@@ -1,5 +1,7 @@
-// support pages inside subfolders
-const pathPrefix = window.location.pathname.includes('/PD2/') ? '../' : '';
+// support any one level subfolder
+const segments = window.location.pathname.split('/').filter(Boolean);
+const lastIsFile = segments.length > 0 && segments[segments.length - 1].includes('.');
+const pathPrefix = segments.length - (lastIsFile ? 1 : 0) > 0 ? '../' : '';
 const headerUrl = pathPrefix + 'header.html';
 const footerUrl = pathPrefix + 'footer.html';
 
