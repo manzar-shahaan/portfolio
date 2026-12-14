@@ -4,7 +4,7 @@
 
 <!-- TODO: add live URL -->
 
-A small static site: a resume-style home page, a projects page with course deliverables, and a case study page documenting the Yatzy game built across two assignments. It's here for anyone who wants to see my work — and as a working demonstration that a clean, responsive site doesn't need a framework.
+A small static site: a resume-style home page, a projects page with course deliverables, and a writeup page documenting the Yatzy game built across two assignments. It's here for anyone who wants to see my work — and as a working demonstration that a clean, responsive site doesn't need a framework.
 
 ## Pages
 
@@ -12,8 +12,8 @@ A small static site: a resume-style home page, a projects page with course deliv
 |------|------------|
 | `index.html` | Resume-style home page: profile, skills, education, and experience. |
 | `projects.html` | Project write-ups with a screenshot gallery and links to each deliverable. |
-| `PD2/yatzy.html` | Yatzy game case study: the client-side build (assignment 1) and the client-server rebuild (assignment 2). |
-| `PD3/triage.html` | Hospital Triage App case study: stack, schema and ERD, REST endpoints, transactions, and the front end. |
+| `PD2/yatzy.html` | Yatzy game writeup: the client-side build (assignment 1) and the client-server rebuild (assignment 2). |
+| `PD3/triage.html` | Hospital Triage App writeup: stack, schema, REST endpoints, transactions, and the front end. |
 
 ## How it's built
 
